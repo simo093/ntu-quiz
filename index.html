@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>開學典禮生存大考驗</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 min-h-screen text-white font-sans antialiased flex flex-col justify-center items-center p-4">
+
+    <div id="quiz-container" class="w-full max-w-md bg-white/10 backdrop-blur-md rounded-3xl p-6 shadow-2xl border border-white/20 fade-in">
+        
+        <div id="start-view" class="text-center py-8">
+            <div class="text-6xl mb-4">✨🎒🎯</div>
+            <h1 class="text-2xl font-bold tracking-wider mb-2 bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
+                新生生存指數大考驗
+            </h1>
+            <p class="text-gray-300 text-sm mb-8">測試你的校園求生基因！</p>
+            <input type="text" id="username" placeholder="輸入你的暱稱/名字" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/20 text-center text-white placeholder-gray-400 focus:outline-none focus:border-purple-400 mb-6">
+            <button onclick="startQuiz()" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold py-3 rounded-xl shadow-lg shadow-purple-500/30 hover:opacity-90 transition active:scale-95">
+                開始測驗
+            </button>
+        </div>
+
+        <div id="question-view" class="hidden">
+            <div class="w-full bg-white/10 h-1.5 rounded-full mb-6">
+                <div id="progress-bar" class="bg-gradient-to-r from-pink-400 to-purple-500 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <h2 id="question-text" class="text-lg font-medium mb-6 leading-relaxed">題目載入中...</h2>
+            <div id="options-container" class="space-y-3"></div>
+        </div>
+
+        <div id="result-view" class="hidden text-center py-4">
+            <p class="text-sm text-purple-300 font-bold tracking-widest uppercase mb-1">測驗結果發表</p>
+            <h3 id="result-user" class="text-xl font-bold mb-4">同學</h3>
+            
+            <div class="bg-gradient-to-b from-white/10 to-white/5 border border-white/10 rounded-2xl p-6 my-6 shadow-inner relative overflow-hidden">
+                <div id="result-emoji" class="text-6xl mb-3">🗺️</div>
+                <div id="result-title" class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-400 mb-2">角色稱號</div>
+                <div id="result-score" class="text-xs bg-white/10 text-gray-300 w-max mx-auto px-2 py-0.5 rounded-full mb-4">總分：0 分</div>
+                <p id="result-desc" class="text-gray-300 text-sm leading-relaxed text-left bg-black/20 p-4 rounded-xl mb-4">描述文字</p>
+                
+                <div class="bg-white p-3 rounded-xl inline-block my-2 shadow-lg">
+                    <div id="qrcode"></div> </div>
+                <p class="text-xs text-purple-200 mt-2 font-medium">✨ 掃碼追蹤/加入我們，解鎖更多校園攻略 ✨</p>
+            </div>
+
+            <button onclick="location.reload()" class="w-full bg-white/10 text-white font-medium py-3 rounded-xl border border-white/20 hover:bg-white/20 transition active:scale-95 text-sm mb-3">
+                再玩一次
+            </button>
+            <p class="text-xs text-gray-400">長按螢幕截圖，分享你的生存基因！</p>
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // 🛠️ 1. 在這裡修改你的題目內容與分數
+        // ==========================================
+        const questions = [
+            {
+                text: "Q1：台大哪一年創校？",
+                options: [
+                    { text: " A（1926）", score: 0 },
+                    { text: " B（1927）", score: 0 },
+                    { text: " C（1928）", score: 5 }
+                ]
+            },
+            {
+                text: "Q2：哪一個行政單位不在行政大樓？",
+                options: [
+                    { text: " A 國際處", score: 5 },
+                    { text: " B 課外活動組", score: 0 },
+                    { text: " C 僑陸組", score: 0 }
+                ]
+            },
+            {
+                text: "Q3：博雅教學樓的英文是什麼？",
+                options: [
+                    { text: "A Boya lecture building", score: 5 },
+                    { text: "B Poya lecture building", score: 0 },
+                    { text: "C Buoya lecture building", score: 0 }
+                ]
+            }
+            // 💡 如果想加題，直接複製整組 { text: ... } 貼在後面即可
+        ];
+
+        // ==========================================
+        // 🔗 2. 在這裡填入你想讓新生掃描的網址
+        // ==========================================
+        const targetUrl = "https://www.instagram.com/ntu_act?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="; // 👈 換成你們的 IG, LINE 或活動網址
+
+        let currentQuestionIndex = 0;
+        let totalScore = 0;
+        let playerObj = { name: "未知新生" };
+
+        function startQuiz() {
+            const nameInput = document.getElementById('username').value.trim();
+            if(!nameInput) {
+                alert('請輸入一個暱稱！');
+                return;
+            }
+            playerObj.name = nameInput;
+            document.getElementById('start-view').classList.add('hidden');
+            document.getElementById('question-view').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const currentQuestion = questions[currentQuestionIndex];
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('question-text').innerText = currentQuestion.text;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = "w-full text-left bg-white/5 border border-white/10 p-4 rounded-xl hover:bg-white/10 active:bg-purple-500/20 transition duration-200 text-sm leading-relaxed";
+                button.innerText = option.text;
+                button.onclick = () => selectOption(option.score);
+                container.appendChild(button);
+            });
+        }
+
+        function selectOption(score) {
+            totalScore += score;
+            currentQuestionIndex++;
+            if(currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('question-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('progress-bar').style.width = `100%`;
+
+            document.getElementById('result-user').innerText = `【 ${playerObj.name} 】的專屬化身`;
+            document.getElementById('result-score').innerText = `生存積分：${totalScore} 分`;
+
+            let emoji = "";
+            let title = "";
+            let desc = "";
+
+            // ==========================================
+            // 📊 3. 在這裡調整分數的級距與判定
+            // ==========================================
+            if (totalScore <= 0) {
+                emoji = "🗺️";
+                title = "迷途新生";
+                desc = "「我是誰？我在哪？」你目前對校園的了解還停留在地圖階段。別擔心，多迷路幾次，你就會自動解鎖隱藏捷徑了！";
+            } else if (totalScore <= 10) {
+                emoji = "🚴";
+                title = "校園通勤族";
+                desc = "你已經逐漸掌握了學校的生存節奏，知道哪裡的學餐好吃、哪堂課最硬。再加把勁，你就能升級成校園老鳥了！";
+            } else {
+                emoji = "🎓";
+                title = "校園大師";
+                desc = "骨灰級校園玩家！選課套路、隱藏美食、教授的脾氣你瞭若指掌。學校基本上就是你的後花園，請接受新生的膜拜！";
+            }
+
+            document.getElementById('result-emoji').innerText = emoji;
+            document.getElementById('result-title').innerText = title;
+            document.getElementById('result-desc').innerText = desc;
+
+            // ==========================================
+            // ⚙️ 4. 動態生成 QR Code
+            // ==========================================
+            // 清空舊的 QR Code 防止重複生成
+            document.getElementById("qrcode").innerHTML = "";
+            new QRCode(document.getElementById("qrcode"), {
+                text: targetUrl,
+                width: 120,
+                height: 120,
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+        }
+    </script>
+</body>
+</html>
