@@ -46,7 +46,8 @@
                 <p id="result-desc" class="text-gray-300 text-sm leading-relaxed text-left bg-black/20 p-4 rounded-xl mb-4">描述文字</p>
                 
                 <div class="bg-white p-3 rounded-xl inline-block my-2 shadow-lg">
-                    <div id="qrcode"></div> </div>
+                    <div id="qrcode"></div>
+                </div>
                 <p class="text-xs text-purple-200 mt-2 font-medium">✨ 掃碼追蹤/加入我們，解鎖更多校園攻略 ✨</p>
             </div>
 
@@ -60,23 +61,23 @@
 
     <script>
         // ==========================================
-        // 🛠️ 1. 在這裡修改你的題目內容與分數
+        // 🛠️ 1. 修正題庫陣列中的漏逗號語法錯誤
         // ==========================================
         const questions = [
             {
                 text: "Q1：台大哪一年創校？",
                 options: [
-                    { text: " A 1926", score: 0 },
-                    { text: " B 1927", score: 0 },
-                    { text: " C 1928", score: 5 }
+                    { text: "A 1926", score: 0 },
+                    { text: "B 1927", score: 0 },
+                    { text: "C 1928", score: 5 }
                 ]
             },
             {
                 text: "Q2：總圖討論室至少需要幾人才能預約？",
                 options: [
-                    { text: " A 2", score: 0 },
-                    { text: " B 3", score: 5 },
-                    { text: " C 4", score: 0 }
+                    { text: "A 2", score: 0 },
+                    { text: "B 3", score: 5 },
+                    { text: "C 4", score: 0 }
                 ]
             },
             {
@@ -94,24 +95,24 @@
                     { text: "B 課務組", score: 0 },
                     { text: "C 資訊組", score: 0 }
                 ]
-             },
-             {
+            }, // 👈 修正：原本漏了逗號
+            {
                 text: "Q5：腳踏車被拖走要去哪裡領？",
                 options: [
                     { text: "A 長興拖吊場", score: 0 },
                     { text: "B 水源拖吊場", score: 5 },
                     { text: "C 水源市場", score: 0 }
                 ]
-              }
-             {
+            }, // 👈 修正：原本漏了逗號
+            {
                 text: "Q6：臺大在哪一個捷運站？",
                 options: [
                     { text: "A 台電大樓站", score: 0 },
                     { text: "B 國立台灣大學站", score: 0 },
                     { text: "C 公館站", score: 5 }
                 ]
-            }
-             {
+            }, // 👈 修正：原本漏了逗號
+            {
                 text: "Q7：哪一個不是學校宿舍？",
                 options: [
                     { text: "A 女五", score: 0 },
@@ -119,15 +120,15 @@
                     { text: "C 女七", score: 5 }
                 ]
             },
-                  {
-                text: "Q8：耶林大道有幾棵耶子樹？",
+            {
+                text: "Q8：椰林大道有幾棵椰子樹？",
                 options: [
                     { text: "A 200", score: 0 },
                     { text: "B 201", score: 5 },
                     { text: "C 202", score: 0 }
                 ]
             },
-                       {
+            {
                 text: "Q9：哪個是臺大三寶？",
                 options: [
                     { text: "A 球雀", score: 5 },
@@ -135,7 +136,7 @@
                     { text: "C 傅鐘", score: 0 }
                 ]
             },
-                            {
+            {
                 text: "Q10：臺大總區有幾家全家？",
                 options: [
                     { text: "A 3", score: 0 },
@@ -143,13 +144,12 @@
                     { text: "C 5", score: 0 }
                 ]
             }
-            // 💡 如果想加題，直接複製整組 { text: ... } 貼在後面即可
         ];
 
         // ==========================================
-        // 🔗 2. 在這裡填入你想讓新生掃描的網址
+        // 🔗 2. 新生最後掃碼前往的 IG 網址
         // ==========================================
-        const targetUrl = "https://www.instagram.com/ntu_act?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="; // 👈 換成你們的 IG, LINE 或活動網址
+        const targetUrl = "https://www.instagram.com/ntu_act?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==";
 
         let currentQuestionIndex = 0;
         let totalScore = 0;
@@ -208,13 +208,13 @@
             let desc = "";
 
             // ==========================================
-            // 📊 3. 在這裡調整分數的級距與判定
+            // 📊 3. 調整 10 題總分 50 分的計分級距
             // ==========================================
-            if (totalScore <= 0) {
+            if (totalScore <= 15) {
                 emoji = "🗺️";
                 title = "迷途新生";
                 desc = "「我是誰？我在哪？」你目前對校園的了解還停留在地圖階段。別擔心，多迷路幾次，你就會自動解鎖隱藏捷徑了！";
-            } else if (totalScore <= 10) {
+            } else if (totalScore <= 35) {
                 emoji = "🚴";
                 title = "校園通勤族";
                 desc = "你已經逐漸掌握了學校的生存節奏，知道哪裡的學餐好吃、哪堂課最硬。再加把勁，你就能升級成校園老鳥了！";
@@ -231,7 +231,6 @@
             // ==========================================
             // ⚙️ 4. 動態生成 QR Code
             // ==========================================
-            // 清空舊的 QR Code 防止重複生成
             document.getElementById("qrcode").innerHTML = "";
             new QRCode(document.getElementById("qrcode"), {
                 text: targetUrl,
